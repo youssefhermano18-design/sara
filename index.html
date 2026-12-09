@@ -1,276 +1,214 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="utf-8">
+<title>Hdiya l Sara</title>
+<meta name="claude:search" content="An elegant, modern animated love card for a girl named Sara. A glass intro card with an open-the-gift button reveals three roses drawn line by line over a soft aurora background, with glowing petals and sparkles. Romantic messages in Moroccan Darija (Latin letters) fade in one after another. Dark rose-gold design, works on phone and desktop. Like a digital valentine or anniversary surprise.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sara's Sky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
-  /* Layout: one full-screen night sky. Nine reason-stars sit on a heart outline; a text panel rises from the bottom. */
   :root {
-    --sky: #07060f;
-    --ink: #f4e9f5;
-    --dim: #9b8fb0;
-    --rose: #ff9fd2;
-    --gold: #ffd9a0;
-    --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bg: #0d0610;
+    --ink: #fff4f6;
+    --muted: rgba(255, 244, 246, .66);
+    --glass: rgba(255, 255, 255, .06);
+    --line: rgba(255, 255, 255, .14);
+    --rose-a: #ff5c7c;
+    --rose-b: #ffb199;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     color-scheme: dark;
   }
-  html, body { height: 100%; }
-  body {
-    margin: 0; background: var(--sky); color: var(--ink);
-    font-family: var(--body); overflow: hidden;
-  }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
-  .top, .panel {
-    position: fixed; left: 0; right: 0; text-align: center; pointer-events: none;
-    padding-left: max(20px, env(safe-area-inset-left, 0px));
-    padding-right: max(20px, env(safe-area-inset-right, 0px));
-  }
-  .top { top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
-  .top h1 {
-    margin: 0; font: italic 600 clamp(26px, 6vw, 40px)/1.1 var(--display);
-    color: var(--rose); text-wrap: balance;
-  }
-  .top p { margin: 8px 0 0; font-size: 13px; letter-spacing: 0.04em; color: var(--dim); }
-  .panel { bottom: 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); min-height: 120px; }
-  .panel .reason {
-    margin: 0 auto; max-width: 30ch; font: italic 500 clamp(22px, 5.2vw, 30px)/1.25 var(--display);
-    color: var(--ink); text-wrap: balance; opacity: 0; transition: opacity .6s ease;
-  }
-  .panel .reason.on { opacity: 1; }
-  .panel .count { margin-top: 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
-  .panel.done .reason { color: var(--gold); font-size: clamp(30px, 8vw, 48px); }
-  button#again {
-    pointer-events: auto; margin-top: 14px; background: none; color: var(--dim);
-    border: 1px solid rgba(155,143,176,.4); border-radius: 999px; padding: 8px 16px;
-    font: 12px var(--body); letter-spacing: .08em; cursor: pointer;
-  }
-  button#again:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
-  button#again[hidden] { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d0610; --ink: #fff4f6; } }
+  :root[data-theme="dark"] { --bg: #0d0610; --ink: #fff4f6; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+
+  .aurora { position: fixed; inset: -25%; filter: blur(50px); pointer-events: none;
+    background:
+      radial-gradient(38% 38% at 25% 30%, rgba(255, 60, 110, .38), transparent 70%),
+      radial-gradient(34% 34% at 75% 62%, rgba(140, 50, 210, .30), transparent 70%),
+      radial-gradient(30% 30% at 55% 15%, rgba(255, 150, 110, .20), transparent 70%);
+    animation: drift 22s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(4%, -3%, 0) rotate(6deg) scale(1.08); } }
+
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .glass { background: var(--glass); border: 1px solid var(--line); border-radius: 28px;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+
+  #intro { position: fixed; left: 50%; top: 50%; width: min(88vw, 420px); padding: 44px 28px 36px;
+    transform: translate(-50%, -50%); text-align: center; transition: opacity .9s ease, transform .9s ease; }
+  body.on #intro { opacity: 0; transform: translate(-50%, -46%) scale(.96); pointer-events: none; }
+  .eyebrow { margin: 0; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { margin: 10px 0 6px; font: italic 600 clamp(64px, 18vw, 104px)/1 var(--serif);
+    background: linear-gradient(120deg, var(--rose-b), var(--rose-a) 55%, #ff8fd0);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin: 0 0 28px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  button { font: 600 15px var(--sans); color: #fff; border: 0; cursor: pointer; padding: 15px 34px; border-radius: 999px;
+    background: linear-gradient(120deg, var(--rose-a), #ff3d77); box-shadow: 0 10px 30px rgba(255, 60, 110, .45);
+    transition: transform .2s ease, box-shadow .2s ease; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(255, 60, 110, .6); }
+  button:focus-visible { outline: 2px solid var(--rose-b); outline-offset: 3px; }
+
+  .copy { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: min(92vw, 560px);
+    padding: 22px 26px 18px; transform: translate(-50%, 16px); text-align: center; opacity: 0;
+    transition: opacity 1.2s ease 3.8s, transform 1.2s ease 3.8s; }
+  body.on .copy { opacity: 1; transform: translate(-50%, 0); }
+  #msg { margin: 10px 0 14px; min-height: 2.5em; display: flex; align-items: center; justify-content: center;
+    font: italic 500 clamp(21px, 5.4vw, 30px)/1.3 var(--serif); }
+  #msg.in { animation: rise .9s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  .dots { display: flex; gap: 7px; justify-content: center; }
+  .dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .25); transition: width .4s, background .4s; }
+  .dots i.a { width: 22px; background: var(--rose-a); }
+  @media (prefers-reduced-motion: reduce) { .aurora { animation: none; } #msg.in { animation: none; } }
 </style>
 </head>
 <body>
+<div class="aurora"></div>
+<canvas id="c"></canvas>
 
-<canvas id="sky" aria-label="Night sky of stars"></canvas>
-<div class="top">
-  <h1>Sara's Sky</h1>
-  <p id="hint">Tap the glowing stars to see why I love you</p>
-</div>
-<div class="panel" id="panel">
-  <div class="reason" id="reason" role="status" aria-live="polite"></div>
-  <div class="count" id="count">0 / 10 stars</div>
-  <button id="again" hidden>Watch again</button>
-</div>
+<section id="intro" class="glass">
+  <p class="eyebrow">Hdiya khassa l</p>
+  <h1>Sara</h1>
+  <p class="sub">Chi haja sghira, mn qalb kbir.</p>
+  <button id="open" type="button">Fte7 l hdiya</button>
+</section>
+
+<section class="copy glass" aria-live="polite">
+  <p class="eyebrow">Mn qalbi l qalbek</p>
+  <p id="msg"></p>
+  <div class="dots" id="dots"></div>
+</section>
 
 <script>
 (function () {
-  var REASONS = [
-    "Because when you laugh, everything feels lighter.",
-    "Because with you I feel at ease without even trying.",
-    "Because you understand me even without words.",
-    "Because you are the place where I feel at home.",
-    "Because you make me a better version of myself.",
-    "Because even the heavy days turn beautiful when you're there.",
-    "Because I love hearing your voice, even when I'm tired.",
-    "Because you turn ordinary days into something I look forward to.",
-    "Because every day I love you more than the day before.",
-    "Because it's you, Sara."
+  var MSG = [
+    "Sara, nti nour 3ini",
+    "Qalbi kaydoq ghir 3la 7ssek",
+    "Kanbghik b zzaf, w ghanbqa nbghik",
+    "Nti l7ob dyali, w nti l7ayat dyali"
   ];
-  var N = REASONS.length;
-  var FINAL = "I love you, Sara.";
-  var c = document.getElementById("sky"), g = c.getContext("2d");
-  var reasonEl = document.getElementById("reason"), countEl = document.getElementById("count");
-  var panel = document.getElementById("panel"), hint = document.getElementById("hint");
-  var again = document.getElementById("again");
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var W, H, dpr, bg = [], hearts = [], shoots = [], lit = [], order = [], done = false, active = -1;
-  var t0 = performance.now(), lastShoot = 0, doneAt = 0;
+  var canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+  var w, h, dpr, S, narrow, halfW, halfH;
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
-  function heartPt(a) {
-    return {
-      x: 16 * Math.pow(Math.sin(a), 3),
-      y: 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)
-    };
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    narrow = w / h < 0.8;
+    S = Math.min(w / (narrow ? 520 : 900), h / 760);
+    halfW = w / (2 * S); halfH = h / (2 * S);
   }
+  window.addEventListener("resize", resize); resize();
 
-  function layout() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    c.width = W * dpr; c.height = H * dpr;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // fit the whole heart between the title (top) and the text panel (bottom)
-    var topPad = Math.min(92, H * 0.2), botPad = Math.min(200, H * 0.34);
-    var availH = H - topPad - botPad;
-    var s = Math.max(1, Math.min((W - 48) / 34, availH / 30));
-    var cx = W / 2, cy = topPad + availH / 2 - 2.5 * s;
-    // smooth closed outline, starting at the bottom tip
-    var pts = [], k;
-    for (k = 0; k <= 240; k++) {
-      var q = heartPt(Math.PI + Math.PI * 2 * k / 240);
-      pts.push({ x: cx + q.x * s, y: cy - q.y * s });
+  var started = false, t0 = 0;
+  var dots = document.getElementById("dots"), msgEl = document.getElementById("msg"), mi = 0;
+  MSG.forEach(function () { dots.appendChild(document.createElement("i")); });
+  function show() {
+    msgEl.classList.remove("in"); void msgEl.offsetWidth;
+    msgEl.textContent = MSG[mi]; msgEl.classList.add("in");
+    for (var i = 0; i < dots.children.length; i++) dots.children[i].className = i === mi ? "a" : "";
+    mi = (mi + 1) % MSG.length;
+  }
+  document.getElementById("open").addEventListener("click", function () {
+    started = true; t0 = performance.now(); document.body.classList.add("on");
+    setTimeout(function () { show(); setInterval(show, 4500); }, 4600);
+  });
+
+  function heart(sc) {
+    ctx.beginPath();
+    for (var i = 0; i <= 60; i++) {
+      var t = i * Math.PI / 30, x = 16 * Math.pow(Math.sin(t), 3),
+          y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      i ? ctx.lineTo(x * sc, y * sc) : ctx.moveTo(x * sc, y * sc);
     }
-    // 10 stars placed on the heart's key points, left-right symmetric:
-    // bottom tip, 4 up the left side, centre dip, 4 down the right side
-    var TP = Math.PI * 2;
-    var angles = [Math.PI, TP - 2.45, TP - 2.0, TP - 1.45, TP - 0.8, 0, 0.8, 1.45, 2.0, 2.45];
-    hearts = [];
-    for (var i = 0; i < angles.length; i++) {
-      var p = heartPt(angles[i]);
-      hearts.push({ x: cx + p.x * s, y: cy - p.y * s, ph: i * 1.3 });
+    ctx.closePath();
+  }
+
+  var tones = ["#7a1030", "#a31844", "#c9264f", "#ee4a6b", "#ffb199"];
+  function rose(cx, cy, size, p) {
+    var n = Math.floor(p * 3600);
+    ctx.lineWidth = 1.4; ctx.shadowColor = "rgba(255,70,110,.8)"; ctx.shadowBlur = 8;
+    for (var L = 0; L < 5; L++) {
+      var m = clamp(n - L * 720, 0, 720); if (m < 2) break;
+      var a = size * (1 - L * 0.18);
+      ctx.strokeStyle = tones[L]; ctx.beginPath();
+      for (var s = 0; s <= m; s++) {
+        var th = s * Math.PI / 90, r = a * Math.cos(1.25 * th), x = cx + r * Math.cos(th), y = cy + r * Math.sin(th);
+        s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
     }
-    hearts.outline = pts;
+    ctx.shadowBlur = 0;
   }
-
-  function seedBg() {
-    bg = [];
-    for (var i = 0; i < 140; i++) {
-      bg.push({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.3, ph: Math.random() * 6.28, sp: 0.8 + Math.random() * 2 });
-    }
-  }
-
-  function showReason(txt) {
-    reasonEl.classList.remove("on");
-    setTimeout(function () { reasonEl.textContent = txt; reasonEl.classList.add("on"); }, reduce ? 0 : 180);
-  }
-
-  function updateCount() {
-    countEl.textContent = lit.length + " / " + N + " stars";
-  }
-
-  function tapAt(x, y) {
-    var best = -1, bd = 34 * 34;
-    for (var i = 0; i < hearts.length; i++) {
-      var dx = hearts[i].x - x, dy = hearts[i].y - y, d = dx * dx + dy * dy;
-      if (d < bd) { bd = d; best = i; }
-    }
-    if (best < 0) { spawnShoot(); return; }
-    active = best;
-    if (lit.indexOf(best) < 0) { lit.push(best); order.push(best); }
-    hint.style.opacity = "0";
-    showReason(REASONS[best]);
-    updateCount();
-    if (lit.length === N && !done) {
-      done = true; doneAt = (performance.now() - t0) / 1000;
-      setTimeout(function () {
-        panel.classList.add("done");
-        showReason(FINAL);
-        countEl.textContent = "it's all written in the sky";
-        again.hidden = false;
-      }, 2600);
+  function stem(x, y, sp) {
+    var len = 150 * sp;
+    ctx.strokeStyle = "#2f8f5b"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14 * sp, y - len * .5, x - 6 * sp, y - len); ctx.stroke();
+    if (sp > .45) {
+      var g = clamp((sp - .45) / .55, 0, 1); ctx.fillStyle = "#2f8f5b";
+      ctx.beginPath(); ctx.ellipse(x + 20 * g, y - 150 * .42, 22 * g, 7 * g, .5, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - 20 * g, y - 150 * .62, 22 * g, 7 * g, -.5, 0, 6.283); ctx.fill();
     }
   }
 
-  function spawnShoot() {
-    shoots.push({
-      x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.35,
-      vx: (Math.random() < 0.5 ? -1 : 1) * (260 + Math.random() * 200), vy: 150 + Math.random() * 120,
-      life: 0, max: 0.9 + Math.random() * 0.4
-    });
-  }
+  var P = [], F = [], SP = [], pc = ["#ff4d6d", "#ff8fa3", "#d81e3c", "#ffb3c1"], i;
+  for (i = 0; i < 30; i++) P.push({ x: rnd(-450, 450), y: rnd(-380, 380), v: rnd(.5, 1.4), ph: rnd(0, 6.28), rot: rnd(0, 6.28), rv: rnd(-.03, .03), c: pc[i % 4], s: rnd(.7, 1.2) });
+  for (i = 0; i < 10; i++) F.push({ x: rnd(-420, 420), y: rnd(-380, 380), v: rnd(.4, 1), ph: rnd(0, 6.28), sc: rnd(.3, .6) });
+  for (i = 0; i < 40; i++) SP.push({ x: rnd(-450, 450), y: rnd(-380, 380), r: rnd(.8, 2.2), ph: rnd(0, 6.28) });
 
-  function drawStar(x, y, r, col, glow) {
-    var gr = g.createRadialGradient(x, y, 0, x, y, r * glow);
-    gr.addColorStop(0, col); gr.addColorStop(1, "rgba(255,159,210,0)");
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * glow, 0, 6.283); g.fill();
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, r * 0.45, 0, 6.283); g.fill();
-  }
-
-  var last = performance.now();
+  var tick = 0;
   function frame(now) {
-    var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
-    g.globalCompositeOperation = "source-over";
-    g.fillStyle = "#07060f"; g.fillRect(0, 0, W, H);
+    tick++;
+    var t = started ? (now - t0) / 1000 : 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * S, 0, 0, -dpr * S, dpr * w / 2, dpr * h / 2);
 
-    // soft aurora behind the heart
-    var gr = g.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H * 0.46, Math.max(W, H) * 0.6);
-    gr.addColorStop(0, "rgba(90,40,120,0.35)"); gr.addColorStop(1, "rgba(7,6,15,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    SP.forEach(function (s) {
+      ctx.globalAlpha = .25 + .55 * Math.abs(Math.sin(tick / 50 + s.ph));
+      ctx.fillStyle = "#ffd6dd"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
 
-    for (var i = 0; i < bg.length; i++) {
-      var b = bg[i], a = reduce ? 0.55 : 0.3 + 0.35 * Math.sin(t * b.sp + b.ph);
-      g.fillStyle = "rgba(215,210,255," + a.toFixed(2) + ")";
-      g.beginPath(); g.arc(b.x * W, b.y * H, b.r, 0, 6.283); g.fill();
+    if (started) {
+      var k = narrow ? .7 : 1, dx = narrow ? 170 : 250, cy = narrow ? 70 : 90;
+      var R = [{ x: -dx, y: cy - 40, s: 85 * k }, { x: 0, y: cy, s: 105 * k }, { x: dx, y: cy - 40, s: 85 * k }];
+      R.forEach(function (r, j) {
+        var p = clamp((t - .2 - j * 1.5) / 3.2, 0, 1); if (p <= 0) return;
+        stem(r.x, r.y - r.s * .7, clamp(p / .25, 0, 1));
+        if (p > .25) rose(r.x, r.y, r.s, (p - .25) / .75);
+      });
+      var ap = clamp(t / 1.5, 0, 1), pulse = (2 + .3 * Math.abs(Math.sin(t * 3))) * ap;
+      ctx.save(); ctx.translate(0, narrow ? 250 : 285); ctx.shadowColor = "#ff2d55"; ctx.shadowBlur = 24 * S;
+      ctx.fillStyle = "#ff3d6b"; heart(pulse); ctx.fill(); ctx.restore();
     }
+    ctx.globalCompositeOperation = "source-over";
 
-    // heart fill when complete
-    if (done) {
-      var f = Math.min(1, (t - doneAt) / 2.5);
-      g.beginPath();
-      for (var k = 0; k < hearts.outline.length; k++) {
-        var o = hearts.outline[k];
-        if (k === 0) g.moveTo(o.x, o.y); else g.lineTo(o.x, o.y);
-      }
-      g.closePath();
-      g.fillStyle = "rgba(255,159,210," + (0.14 * f).toFixed(3) + ")"; g.fill();
-    }
-
-    // constellation lines
-    g.lineWidth = 1.2;
-    // join neighbouring stars along the heart whenever both are lit
-    g.strokeStyle = "rgba(255,159,210,0.55)";
-    for (var j = 0; j < N; j++) {
-      var nx = (j + 1) % N;
-      if (lit.indexOf(j) < 0 || lit.indexOf(nx) < 0) continue;
-      g.beginPath(); g.moveTo(hearts[j].x, hearts[j].y); g.lineTo(hearts[nx].x, hearts[nx].y); g.stroke();
-    }
-    if (done) {
-      // finished: a smooth glowing heart outline fades in over the straight links
-      var f2 = Math.min(1, (t - doneAt) / 2.5);
-      g.beginPath();
-      for (var m = 0; m < hearts.outline.length; m++) {
-        var om = hearts.outline[m];
-        if (m === 0) g.moveTo(om.x, om.y); else g.lineTo(om.x, om.y);
-      }
-      g.closePath();
-      g.strokeStyle = "rgba(255,200,235," + (0.85 * f2).toFixed(3) + ")";
-      g.lineWidth = 2; g.stroke();
-      g.lineWidth = 1.2;
-    }
-
-    // reason stars
-    g.globalCompositeOperation = "lighter";
-    for (var n = 0; n < hearts.length; n++) {
-      var h = hearts[n], on = lit.indexOf(n) >= 0;
-      var pulse = reduce ? 1 : 1 + 0.18 * Math.sin(t * 2.2 + h.ph);
-      if (on) {
-        drawStar(h.x, h.y, (n === active ? 13 : 9) * pulse, "rgba(255,200,235,0.95)", 3.2);
-      } else {
-        drawStar(h.x, h.y, 7 * pulse, "rgba(255,217,160,0.8)", 3.6);
-      }
-    }
-
-    // shooting stars
-    if (!reduce && t - lastShoot > (done ? 1.6 : 5)) { lastShoot = t; spawnShoot(); }
-    for (var s = shoots.length - 1; s >= 0; s--) {
-      var sh = shoots[s]; sh.life += dt; sh.x += sh.vx * dt; sh.y += sh.vy * dt;
-      var al = 1 - sh.life / sh.max;
-      if (al <= 0) { shoots.splice(s, 1); continue; }
-      var tx = sh.x - sh.vx * 0.22, ty = sh.y - sh.vy * 0.22;
-      var lg = g.createLinearGradient(sh.x, sh.y, tx, ty);
-      lg.addColorStop(0, "rgba(255,255,255," + al.toFixed(2) + ")"); lg.addColorStop(1, "rgba(255,159,210,0)");
-      g.strokeStyle = lg; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(sh.x, sh.y); g.lineTo(tx, ty); g.stroke();
-    }
+    F.forEach(function (o) {
+      o.y += o.v; o.x += Math.sin(tick / 25 + o.ph) * .6;
+      if (o.y > halfH + 30) { o.y = -halfH - 30; o.x = rnd(-halfW, halfW); }
+      ctx.save(); ctx.translate(o.x, o.y); ctx.globalAlpha = .55; ctx.fillStyle = "#ff8fa3"; heart(o.sc * 1.2); ctx.fill(); ctx.restore();
+    });
+    P.forEach(function (p) {
+      p.y -= p.v; p.x += Math.sin(tick / 20 + p.ph) * .8; p.rot += p.rv;
+      if (p.y < -halfH - 20) { p.y = halfH + 20; p.x = rnd(-halfW, halfW); }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = .7; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.ellipse(0, 0, 8 * p.s, 4.5 * p.s, 0, 0, 6.283); ctx.fill(); ctx.restore();
+    });
     requestAnimationFrame(frame);
   }
-
-  function reset() {
-    lit = []; order = []; done = false; active = -1;
-    panel.classList.remove("done"); again.hidden = true;
-    reasonEl.classList.remove("on"); updateCount(); hint.style.opacity = "1";
-  }
-
-  c.addEventListener("pointerdown", function (e) { tapAt(e.clientX, e.clientY); });
-  again.addEventListener("click", reset);
-  window.addEventListener("resize", layout);
-  layout(); seedBg(); updateCount();
   requestAnimationFrame(frame);
 })();
 </script>
-
 </body>
 </html>
